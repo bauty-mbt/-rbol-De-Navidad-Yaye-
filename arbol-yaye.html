@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El árbol de Yaye</title>
+<meta name="claude:search" content="Tarjeta de Navidad interactiva: un árbol de noche con luces que titilan y nieve cayendo. Cada adorno se toca y abre un recuerdo con fecha, hay una cuenta regresiva hasta la medianoche de Navidad en dos horarios y una carta final. Colores verde noche, oro y rosa.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400;1,9..144,600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Concepto: un árbol de noche; cada adorno guarda un recuerdo con fecha. */
+:root{--bg:#0E2A2B;--bg2:#17383A;--ink:#FFF4E6;--soft:#C9DAD3;--gold:#FFC53D;--rose:#FF7AA8;--card:#173D3F;--line:#2F5C5C;--btnfg:#2A0A1A;--tree:#1E6B4F;--tree2:#2A8A63;--font-d:"Fraunces",Georgia,serif;--font-b:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme="light"]{--bg:#FFF5EA;--bg2:#FFE5E0;--ink:#2A1B26;--soft:#6B4A5E;--gold:#D98A00;--rose:#D6336C;--card:#FFFFFF;--line:#F0CBD3;--btnfg:#FFFFFF;--tree:#1E6B4F;--tree2:#2A8A63;color-scheme:light}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.55;overflow-x:hidden;
+ background-image:radial-gradient(900px 500px at 50% -5%,var(--bg2),transparent 65%);
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+
+<style>
+header{text-align:center;padding-block:44px 8px;position:relative}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 12px}
+h1{font-family:var(--font-d);font-weight:500;font-size:clamp(38px,9vw,68px);line-height:1.05;margin:0;text-wrap:balance}
+h1 em{font-style:italic;color:var(--gold);font-weight:600}
+.lead{color:var(--soft);max-width:48ch;margin:16px auto 0;text-wrap:pretty}
+.tbtn{position:absolute;top:10px;right:0;background:transparent;border:1.5px solid var(--line);border-radius:999px;color:var(--ink);padding:8px 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.cd{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0 0}
+.cd div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center;min-width:0}
+.cd b{display:block;font-family:var(--font-d);font-size:clamp(22px,5.5vw,32px);font-variant-numeric:tabular-nums;color:var(--gold);font-weight:500}
+.cd span{font-size:13px;color:var(--soft)}
+</style>
+<header>
+  <button class="tbtn" id="tbtn" type="button" aria-label="Cambiar entre noche y día">Noche / día</button>
+  <p class="eyebrow">Navidad · para Yaye, de Bauty</p>
+  <h1>El árbol <em>de Yaye</em></h1>
+  <p class="lead">Cada adorno guarda algo que nos pasó. Toca los que quieras y, cuando los abras todos, la estrella de arriba te cuenta lo último.</p>
+  <div class="cd" role="timer" aria-label="Cuenta regresiva hasta la medianoche de Navidad">
+    <div><b id="cdmx">--</b><span>para la Navidad en México 🇲🇽</span></div>
+    <div><b id="cdar">--</b><span>para la Navidad en Argentina 🇦🇷</span></div>
+  </div>
+</header>
+
+<style>
+.treewrap{position:relative;margin:34px auto 0;width:min(100%,420px);aspect-ratio:3/4}
+.treewrap svg{position:absolute;inset:0;width:100%;height:100%}
+.orn{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--c);box-shadow:0 0 0 2px #0003,0 4px 14px -2px var(--c);transition:transform .2s;padding:0}
+.orn:hover{transform:translate(-50%,-50%) scale(1.12)}
+.orn.done{filter:saturate(.45) brightness(.8);box-shadow:0 0 0 2px var(--gold)}
+.orn:focus-visible,.star:focus-visible,.btn:focus-visible,.tbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.star{position:absolute;left:50%;top:3%;transform:translate(-50%,-50%);width:58px;height:58px;border:0;background:none;cursor:pointer;font-size:46px;line-height:1;padding:0;filter:drop-shadow(0 0 12px var(--gold));animation:pulse 2.4s ease-in-out infinite}
+.star[aria-disabled="true"]{opacity:.45;filter:none;animation:none}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.lt{animation:tw 2.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.prog{margin:18px auto 0;max-width:420px;text-align:center;color:var(--soft);font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .4s}
+</style>
+<section aria-label="El árbol">
+  <div class="treewrap" id="tree">
+    <svg viewBox="0 0 300 400" aria-hidden="true">
+      <rect x="132" y="338" width="36" height="42" rx="4" fill="#6B3F2A"/>
+      <polygon points="150,26 262,150 38,150" fill="var(--tree2)"/>
+      <polygon points="150,92 276,238 24,238" fill="var(--tree)"/>
+      <polygon points="150,170 290,342 10,342" fill="var(--tree2)"/>
+      <path d="M62 140 q40 18 88 0 q50 18 90 0" stroke="#FFC53D" stroke-width="2" fill="none" opacity=".8"/>
+      <path d="M44 228 q50 22 106 0 q58 22 108 0" stroke="#FF7AA8" stroke-width="2" fill="none" opacity=".8"/>
+      <path d="M26 330 q60 24 124 0 q66 24 126 0" stroke="#FFC53D" stroke-width="2" fill="none" opacity=".8"/>
+      <g id="lights"></g>
+    </svg>
+    <button class="star" id="star" type="button" aria-label="Estrella: carta final" aria-disabled="true">⭐</button>
+  </div>
+  <div class="prog"><span id="pcount">0 de 9 adornos abiertos</span><div class="bar"><b id="pbar"></b></div></div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:#0009}
+.modal.on{display:flex}
+.box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:26px 24px;box-shadow:0 30px 80px -20px #000}
+.box .d{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+.box h2{font-family:var(--font-d);font-weight:500;font-size:28px;line-height:1.15;margin:0 0 12px}
+.box p{margin:0 0 12px;text-wrap:pretty}
+.box .sig{font-family:var(--font-d);font-style:italic;font-size:22px;color:var(--rose);margin-top:16px}
+.btn{background:var(--rose);color:var(--btnfg);border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:600;min-height:44px;cursor:pointer;margin-top:6px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <p class="d" id="md"></p>
+    <h2 id="mt"></h2>
+    <div id="mb"></div>
+    <button class="btn" id="mc" type="button">Cerrar</button>
+  </div>
+</div>
+
+<style>
+.gifts{margin:60px 0 0}
+.gifts h2{font-family:var(--font-d);font-weight:500;font-size:28px;margin:0 0 6px}
+.gifts p.s{color:var(--soft);margin:0 0 16px}
+.gl{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.gl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);text-decoration:none;min-width:0}
+.gl a b{display:block;font-family:var(--font-d);font-size:20px;font-weight:500;color:var(--gold)}
+.gl a span{color:var(--soft);font-size:14px}
+footer{text-align:center;color:var(--soft);padding-block:50px 70px}
+</style>
+<section class="gifts" aria-label="Otros regalos">
+  <h2>Debajo del árbol</h2>
+  <p class="s">Tres regalos más, por si quieres seguir abriendo.</p>
+  <div class="gl">
+    <a href="https://claude.ai/artifact/U1h71LSedLmLv7WNp9FAkQ" target="_blank" rel="noopener"><b>Te amo en 100 idiomas</b><span>Descubre los cien y abre una carta al final.</span></a>
+    <a href="https://claude.ai/artifact/8U1BXrBZQscNwwHWRg4cbe" target="_blank" rel="noopener"><b>Canciones que me llevan a ti</b><span>Mi música, con un botón que te dedica una al azar.</span></a>
+    <div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0"><b style="display:block;font-family:var(--font-d);font-size:20px;font-weight:500;color:var(--gold)">Corazón de Mango</b><span style="color:var(--soft);font-size:14px">El libro, en PDF. Te lo mandé aparte.</span></div>
+  </div>
+</section>
+<footer>🇲🇽 México · Argentina 🇦🇷<br>Feliz Navidad, mi Corazón de Mango.</footer>
+</div>
+
+<script>
+const M=[
+ {e:"🥭",c:"#F59F00",x:50,y:30,d:"25 de agosto",t:"El primer mensaje",b:["Todo empezó con una pregunta sobre un anime. Escribiste vos. Yo vi tu mensaje a las 8 de la mañana, con cara de dormido, y no sabía que iba a ser lo mejor del año."]},
+ {e:"💛",c:"#E8590C",x:36,y:43,d:"La primera noche",t:"Yaye… o Gigi",b:["Me dijiste que podía llamarte Yaye o Gigi. Te guardé como \"Yaye 🇲🇽\" y ya no te cambié más."]},
+ {e:"🧸",c:"#D6336C",x:64,y:46,d:"29 de agosto",t:"Wawa",b:["Te escribí \"que me gustas, wawa\" y me preguntaste qué era. Significa bebé. Desde ahí es nuestra palabra."]},
+ {e:"💗",c:"#E64980",x:30,y:60,d:"31 de agosto, de noche",t:"El primer te amo",b:["Fue de noche, ya casi 1 de septiembre en mi hora. Lo dije en serio y lo sigo diciendo."]},
+ {e:"📜",c:"#7048E8",x:50,y:60,d:"5 de septiembre",t:"Las cien cosas",b:["Te hice una lista con cien cosas que me gustan de ti. Dijiste que te las ibas a tatuar. Hoy tengo un poema para cada una."]},
+ {e:"🎂",c:"#1C7ED6",x:70,y:62,d:"14 de septiembre",t:"Tu cumpleaños",b:["Cumpliste 24 y te hice una página con una carta. Me dijiste que lloraste leyendo cada párrafo. Yo no sé qué fue más lindo, si hacerla o leerte eso."]},
+ {e:"🌼",c:"#F08C00",x:24,y:78,d:"17 de septiembre",t:"Tus flores amarillas",b:["Me contaste que era la primera vez que te daban tus flores amarillas. Desde ese día miro cada flor amarilla y pienso en ti."]},
+ {e:"🕦",c:"#0CA678",x:48,y:80,d:"22 de septiembre",t:"11:11",b:["Dijiste \"eres mi 11:11\" y se volvió nuestro lema. Hasta hoy, cada 11:11 es un pedido de deseo y un mensaje tuyo."]},
+ {e:"📹",c:"#AE3EC9",x:75,y:79,d:"5 de octubre",t:"La primera videollamada",b:["Estabas nerviosa y casi no hablabas. Me dijiste que me veía lindo y que tuviera cuidado al cruzar la calle. Me quedé sonriendo todo el día."]}
+];
+const $=id=>document.getElementById(id);
+const KEY="arbol-yaye-abiertos";let done=new Set();
+try{const r=localStorage.getItem(KEY);if(r)done=new Set(JSON.parse(r))}catch(e){}
+const tree=$("tree");
+M.forEach((m,i)=>{const b=document.createElement("button");b.type="button";b.className="orn"+(done.has(i)?" done":"");b.style.left=m.x+"%";b.style.top=m.y+"%";b.style.setProperty("--c",m.c);b.textContent=m.e;b.setAttribute("aria-label",m.t+", "+m.d);b.onclick=()=>open(m.d,m.t,m.b.map(x=>"<p>"+x+"</p>").join(""),()=>{done.add(i);b.classList.add("done");save();prog()});tree.appendChild(b)});
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
+function prog(){const n=done.size;$("pcount").textContent=n+" de "+M.length+" adornos abiertos";$("pbar").style.width=(n/M.length*100)+"%";const s=$("star");s.setAttribute("aria-disabled",n<M.length?"true":"false");s.title=n<M.length?"Abre los 9 adornos para la estrella":"Abrir la carta"}
+let after=null,lastFocus=null;
+function open(d,t,html,cb){lastFocus=document.activeElement;$("md").textContent=d;$("mt").textContent=t;$("mb").innerHTML=html;$("modal").classList.add("on");after=cb||null;$("mc").focus()}
+function close(){$("modal").classList.remove("on");if(after){after();after=null}if(lastFocus)lastFocus.focus()}
+$("mc").onclick=close;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("modal").classList.contains("on"))close()});
+$("star").onclick=()=>{if(done.size<M.length){const f=M.length-done.size;open("Todavía no","Faltan "+f+(f===1?" adorno":" adornos"),"<p>Abre todos los adornos y la estrella te cuenta lo último.</p>");return}
+ open("Esta noche","Una carta de Navidad",
+ "<p>Yaye, wawa, bebota, mi niña:</p>"+
+ "<p>Este año me regalaste muchas cosas sin darte cuenta. Una persona con la que hablar a cualquier hora, una razón para hacer las cosas bien, y unas ganas enormes de que llegue el día en que nos veamos.</p>"+
+ "<p>Hoy cada uno está en su casa, con su familia y su comida, y te pienso igual. Si estuviera allá te daría un abrazo largo, de esos sin apuro. Mientras tanto, te lo mando con este árbol.</p>"+
+ "<p>El año que viene primero voy yo a verte a México y, si Dios quiere, después te vienes conmigo. Que Dios nos cuide y nos deje cumplir todo lo que nos prometimos.</p>"+
+ "<p>Gracias por cada audio, cada 11:11 y cada \"bebo, ya duérmete\". Te amo, y no hay idioma en el que no te lo diga.</p>"+
+ "<p class='sig'>Feliz Navidad, mi Corazón de Mango. Siempre tuyo, Bauty.</p>")};
+// luces
+(function(){const g=$("lights").parentNode.querySelector("#lights");const C=["#FFC53D","#FF7AA8","#8CE99A","#74C0FC"];const pts=[[110,56],[190,70],[84,112],[216,120],[150,128],[62,172],[132,180],[198,178],[244,200],[40,266],[96,262],[168,270],[226,276],[70,310],[150,322],[236,320],[22,330],[270,330]];
+ pts.forEach((p,i)=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);c.setAttribute("r",3.2);c.setAttribute("fill",C[i%4]);c.setAttribute("class","lt");c.style.animationDelay=(i*0.23)+"s";g.appendChild(c)})})();
+// cuenta regresiva (medianoche del 25 de diciembre: México UTC-6, Argentina UTC-3)
+function fmt(ms){if(ms<=0)return "¡Feliz Navidad!";const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+"d ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")}
+function tick(){const n=Date.now();const y=new Date().getUTCFullYear();$("cdmx").textContent=fmt(Date.UTC(y,11,25,6,0,0)-n);$("cdar").textContent=fmt(Date.UTC(y,11,25,3,0,0)-n)}
+tick();setInterval(tick,1000);
+// nieve
+(function(){const cv=$("snow"),ctx=cv.getContext("2d");if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;let W,H,fl=[];
+ function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+ for(let i=0;i<70;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1,s:Math.random()*6});
+ (function f(){ctx.clearRect(0,0,W,H);ctx.fillStyle=document.documentElement.getAttribute("data-theme")==="light"?"rgba(120,150,170,.55)":"rgba(255,255,255,.8)";
+  fl.forEach(p=>{p.y+=p.v;p.s+=.02;p.x+=Math.sin(p.s)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.3);ctx.fill()});requestAnimationFrame(f)})()})();
+$("tbtn").onclick=()=>{const d=document.documentElement;d.setAttribute("data-theme",d.getAttribute("data-theme")==="light"?"dark":"light")};
+prog();
+</script>
+</body>
+</html>
